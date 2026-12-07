@@ -11,10 +11,10 @@ COMPOSE := docker compose
 .DEFAULT_GOAL := help
 .PHONY: help install run up down stop restart logs ps db-shell db-reset \
         migrate migration downgrade migrate-check \
-        lint format typecheck test test-unit cov check full clean
+        lint format typecheck test test-unit cov check full clean ingest extract-sample
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
+	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
 # ---------- Setup ----------
@@ -103,3 +103,6 @@ clean: ## Remove caches and coverage files
 
 ingest: ## Fetch jobs from Arbeitnow into the database
 	$(UV) python -m app.ingest --max-pages 5
+
+extract-sample: ## Extract 3 fixture jobs with Claude and print results + cost (calls the API)
+	$(UV) python -m app.extraction tests/fixtures/arbeitnow_page.json --limit 3
